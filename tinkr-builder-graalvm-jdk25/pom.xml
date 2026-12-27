@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.tylerpitcher.tinkr</groupId>
+        <artifactId>tinkr-builder-parent</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>tinkr-builder-graalvm-jdk25</artifactId>
+
+    <name>Tinkr Builder GraalVM JDK25</name>
+    <description>GraalVM Native Image builder containing Maven and Tinkr.</description>
+
+    <properties>
+        <maven.version>3.10.3</maven.version>
+    </properties>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-antrun-plugin</artifactId>
+
+                <executions>
+                    <execution>
+                        <id>download-maven</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>run</goal>
+                        </goals>
+
+                        <configuration>
+                            <target>
+                                <mkdir dir="${project.build.directory}/custom-tools"/>
+
+                                <get
+                                        src="https://archive.apache.org/dist/maven/maven-3/${maven.version}/binaries/apache-maven-${maven.version}-bin.tar.gz"
+                                        dest="${project.build.directory}/apache-maven-${maven.version}-bin.tar.gz"
+                                        skipexisting="true"/>
+
+                                <untar
+                                        src="${project.build.directory}/apache-maven-${maven.version}-bin.tar.gz"
+                                        dest="${project.build.directory}/custom-tools"
+                                        compression="gzip"/>
+                            </target>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <plugin>
+                <groupId>com.google.cloud.tools</groupId>
+                <artifactId>jib-maven-plugin</artifactId>
+
+                <executions>
+                    <execution>
+                        <id>publish-container-image</id>
+                        <phase>deploy</phase>
+                        <goals>
+                            <goal>build</goal>
+                        </goals>
+                    </execution>
+                </executions>
+
+                <configuration>
+                    <from>
+                        <image>ghcr.io/graalvm/native-image-community:25@sha256:0d936f32bb8acb5bc60c41b33e05f064d7a6aaf36b726538296c54949bd4a3c0</image>
+                    </from>
+
+                    <to>
+                        <image>ghcr.io/tylerpitcher/tinkr-builder-graalvm-jdk25</image>
+                        <tags>
+                            <tag>${project.version}</tag>
+                            <tag>latest</tag>
+                        </tags>
+                    </to>
+
+                    <extraDirectories>
+                        <paths>
+                            <path>
+                                <from>${project.build.directory}/custom-tools</from>
+                                <into>/opt</into>
+                            </path>
+
+                            <path>
+                                <from>${project.basedir}/src/main/jib</from>
+                                <into>/</into>
+                            </path>
+                        </paths>
+
+                        <permissions>
+                            <permission>
+                                <file>/opt/apache-maven-${maven.version}/bin/mvn</file>
+                                <mode>755</mode>
+                            </permission>
+
+                            <permission>
+                                <file>/opt/tinkr-cli</file>
+                                <mode>755</mode>
+                            </permission>
+                        </permissions>
+                    </extraDirectories>
+
+                    <container>
+                        <workingDirectory>/workspace</workingDirectory>
+
+                        <labels>
+                            <org.opencontainers.image.source>
+                                ${project.scm.url}
+                            </org.opencontainers.image.source>
+                            <org.opencontainers.image.description>
+                                ${project.description}
+                            </org.opencontainers.image.description>
+                        </labels>
+
+                        <environment>
+                            <MAVEN_HOME>/opt/apache-maven-${maven.version}</MAVEN_HOME>
+                            <PATH>/opt/apache-maven-${maven.version}/bin:/opt:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin</PATH>
+                        </environment>
+
+                        <entrypoint>
+                            <arg>/usr/bin/env</arg>
+                        </entrypoint>
+                    </container>
+
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>
