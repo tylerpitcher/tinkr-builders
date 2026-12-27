@@ -80,6 +80,10 @@
                             <tag>${project.version}</tag>
                             <tag>latest</tag>
                         </tags>
+                        <auth>
+                            <username>${GITHUB_ACTOR}</username>
+                            <password>${GITHUB_TOKEN}</password>
+                        </auth>
                     </to>
 
                     <extraDirectories>
