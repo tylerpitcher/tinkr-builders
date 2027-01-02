@@ -22,7 +22,7 @@
         <maven.compiler.release>25</maven.compiler.release>
         <maven.deploy.skip>true</maven.deploy.skip>
 
-        <tinkr-cli.version>0.1.0</tinkr-cli.version>
+        <tinkr-cli.version>0.2.0</tinkr-cli.version>
 
         <maven-antrun-plugin.version>3.2.0</maven-antrun-plugin.version>
         <maven-dependency-plugin.version>3.11.0</maven-dependency-plugin.version>
@@ -80,7 +80,7 @@
                                     <outputDirectory>
                                         ${project.build.directory}/custom-tools
                                     </outputDirectory>
-                                    <destFileName>tinkr-cli</destFileName>
+                                    <destFileName>tinkr</destFileName>
                                 </artifactItem>
                             </artifactItems>
                         </configuration>
